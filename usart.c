@@ -13,8 +13,8 @@ void usart2_init(void)
 	GPIOA->AFRL |=(0x7U << 8); //set alternate function of pin 2 as USART2 TX (AF7)
 	USART2->BRR |= (0x8BU << 0); //setup baudrate 16MHz/115200Bd=139->0x8B
 	USART2->CR1 |= (1U << 3); //enable Transmitter
-	//USART2->CR1 |= (1U << 7); // TXE = 1 interrupt enable
-	USART2->CR1 |= (1U << 6); // TC = 1 interrupt enable
+	USART2->CR1 |= (1U << 7); // TXE = 1 interrupt enable
+	//USART2->CR1 |= (1U << 6); // TC = 1 interrupt enable
 	USART2->CR1 |= (1U << 0); //enable USART
 	NVIC->ISER1 |= (1U << 6); // IRQ38, in ISER 32 bits > 38-32=6 bit is located in ISER1 6th bit.
 }

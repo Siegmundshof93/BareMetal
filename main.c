@@ -12,7 +12,7 @@
 #define SYSCFG_EXTICR4  (*(volatile unsigned int *)(SYSCFG_BASE + 0x14))
 
 
-
+ring_buffer_Typdef r_buf = {0};
 
 
 void delay(const unsigned int milisec) {
@@ -69,10 +69,13 @@ void EXTI15_10_IRQHandler(void) {
 
 void USART2_IRQHandler(void)
 {
-  if(USART2->ISR & (1U << 6))
+  if(USART2->ISR & (1U << 7) && USART2->CR1 & (1U << 7))
   {
-  GPIOA->BSRR = (1U << 5); // turn on PA5
-  USART2->ICR = (1U << 6); //clear TC bit
+    if(r_buf.head != r_buf.tail)
+    {
+      USART2->TDR = r_buf.buffer[r_buf.tail];
+      
+    }
   }
 }
 
