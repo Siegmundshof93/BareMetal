@@ -1,4 +1,5 @@
 #include "ring_buffer.h"
+#include "registers.h"
 
 unsigned char usart_push(ring_buffer_Typdef* ring_buf, unsigned char data)
 {

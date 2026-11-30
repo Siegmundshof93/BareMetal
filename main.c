@@ -1,6 +1,7 @@
 #include "registers.h"
 #include "i2c.h"
 #include "usart.h"
+#include "ring_buffer.h"
 
 
 #define EXTI_BASE       0x40010400
@@ -12,7 +13,7 @@
 #define SYSCFG_EXTICR4  (*(volatile unsigned int *)(SYSCFG_BASE + 0x14))
 
 
-ring_buffer_Typdef r_buf = {0};
+ring_buffer_Typdef r_buf = {0}; //typedef declaration of the
 
 
 void delay(const unsigned int milisec) {
@@ -59,22 +60,27 @@ void interrupt_init(void) {
 }
 
 void EXTI15_10_IRQHandler(void) {
-    if (EXTI_PR1 & (1U << 13)) { // checks 13 bit
+    //if (EXTI_PR1 & (1U << 13)) { // checks 13 bit
 
       //  GPIOA->BSRR = (1U << 5); // turn on PA5
 
-        EXTI_PR1 = (1U << 13); //write in PR1 1 -> write 1 to clean the flag
-    }
+      //  EXTI_PR1 = (1U << 13); //write in PR1 1 -> write 1 to clean the flag
+//    }
 }
 
 void USART2_IRQHandler(void)
 {
-  if(USART2->ISR & (1U << 7) && USART2->CR1 & (1U << 7))
+  if((USART2->ISR & (1U << 7)) && (USART2->CR1 & (1U << 7)))
   {
     if(r_buf.head != r_buf.tail)
     {
       USART2->TDR = r_buf.buffer[r_buf.tail];
-      
+      GPIOA->BSRR = (1U << 5); // turn on PA5
+      r_buf.tail = (r_buf.tail + 1U) & 7;
+    }
+    if(r_buf.head == r_buf.tail)
+    {
+      USART2->CR1 &= ~(1U << 7);
     }
   }
 }
@@ -90,7 +96,7 @@ int main(void)
 	static const unsigned char address = 0x23;
 	static const unsigned char config_value = 0x10;
   unsigned char receive_8[2] = {0};
-  static unsigned short lux_value;
+  unsigned short lux_value;
 
 
     system_clock_config();
@@ -103,9 +109,10 @@ int main(void)
     while (1)
     {
 
-	          i2c1_receive(address, receive_8, 2);
-            lux_value = ((unsigned short)receive_8[0] << 8 | receive_8[1]);
-            usart2_transmit_unit16t_minicom(lux_value);
+	         i2c1_receive(address, receive_8, 2);
+          lux_value = ((unsigned short)receive_8[0] << 8 | receive_8[1]);
+            usart_push(&r_buf, receive_8[1]);
+        //    usart2_transmit_unit16t_minicom(lux_value);
             delay(300);
             GPIOA->BSRR = 1U << 21;
             delay(300);
