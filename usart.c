@@ -1,6 +1,12 @@
 #include "usart.h"
 #include "registers.h"
 
+unsigned char five_;
+unsigned char four_;
+unsigned char three_;
+unsigned char two_;
+unsigned char one_;
+
 void usart2_init(void)
 {
 	// Usart2 clock enable PA2, PA3
@@ -164,4 +170,52 @@ if(data_16 < 10)
   USART2->TDR = 0x0A;  //newline (\n)
   while (!(USART2->ISR & (1U << 6))); //transmission complete flag check
 
+}
+
+void unit16t_2_minicom(unsigned short data_16)
+{
+
+	 five_ = 0;
+	 four_ = 0;
+	 three_ = 0;
+	 two_ = 0;
+	 one_ = 0;
+
+if(data_16 < 10)
+    {
+	 one_ = data_16;
+    }
+    else if(data_16 > 9 && data_16 < 100)
+    {
+      two_ = data_16 / 10;
+      one_ = data_16 % 10;
+	  }
+    else if(data_16 > 99 && data_16 < 1000)
+    {
+      three_ = data_16 / 100;
+      data_16 = data_16 % 100;
+      two_ = data_16 / 10;
+      one_ = data_16 % 10;
+	  }
+	else if(data_16 >999 && data_16 < 10000)
+	{
+	  four_ = data_16 / 1000;
+	  data_16 = data_16 % 1000;
+	  three_ = data_16 / 100;
+      data_16 = data_16 % 100;
+      two_ = data_16 / 10;
+      one_ = data_16 % 10;
+	}
+	else
+	{
+	  five_ = data_16 / 10000;
+	  data_16 = data_16 % 10000;
+	  four_ = data_16 / 1000;
+	  data_16 = data_16 % 1000;
+	  three_ = data_16 / 100;
+      data_16 = data_16 % 100;
+      two_ = data_16 / 10;
+      one_ = data_16 % 10;
+
+	}
 }

@@ -13,8 +13,13 @@
 #define SYSCFG_EXTICR4  (*(volatile unsigned int *)(SYSCFG_BASE + 0x14))
 
 
-ring_buffer_Typdef r_buf = {0}; //typedef declaration of the
+ring_buffer_Typdef r_buf = { .buffer = {0}, .head = 0, .tail = 0 }; //typedef declaration of the
 
+extern unsigned char five_;
+extern unsigned char four_;
+extern unsigned char three_;
+extern unsigned char two_;
+extern unsigned char one_;
 
 void delay(const unsigned int milisec) {
     volatile unsigned int count = milisec*3000;
@@ -111,7 +116,15 @@ int main(void)
 
 	         i2c1_receive(address, receive_8, 2);
           lux_value = ((unsigned short)receive_8[0] << 8 | receive_8[1]);
-            usart_push(&r_buf, receive_8[1]);
+              unit16t_2_minicom(lux_value);
+
+              usart_push(&r_buf, five_ + '0');
+              usart_push(&r_buf, four_ + '0');
+              usart_push(&r_buf, three_ + '0');
+              usart_push(&r_buf, two_ + '0');
+              usart_push(&r_buf, one_ + '0');
+              usart_push(&r_buf, 0x0D);
+              usart_push(&r_buf, 0x0A);
         //    usart2_transmit_unit16t_minicom(lux_value);
             delay(300);
             GPIOA->BSRR = 1U << 21;
