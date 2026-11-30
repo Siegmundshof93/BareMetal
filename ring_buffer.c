@@ -8,6 +8,7 @@ unsigned char usart_push(ring_buffer_Typdef* ring_buf, unsigned char data)
   {
     return 0;
   }
+  
   ring_buf->buffer[ring_buf->head] = data;
   ring_buf->head = next_head;
 
