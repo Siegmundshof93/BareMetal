@@ -20,6 +20,7 @@ extern unsigned char four_;
 extern unsigned char three_;
 extern unsigned char two_;
 extern unsigned char one_;
+volatile unsigned char flag_button = 0;
 
 void delay(const unsigned int milisec) {
     volatile unsigned int count = milisec*3000;
@@ -65,12 +66,12 @@ void interrupt_init(void) {
 }
 
 void EXTI15_10_IRQHandler(void) {
-    //if (EXTI_PR1 & (1U << 13)) { // checks 13 bit
-
+    if (EXTI_PR1 & (1U << 13)) { // checks 13 bit
+    flag_button = 1;
       //  GPIOA->BSRR = (1U << 5); // turn on PA5
 
-      //  EXTI_PR1 = (1U << 13); //write in PR1 1 -> write 1 to clean the flag
-//    }
+        EXTI_PR1 = (1U << 13); //write in PR1 1 -> write 1 to clean the flag
+    }
 }
 
 void USART2_IRQHandler(void)
@@ -87,6 +88,12 @@ void USART2_IRQHandler(void)
     {
       USART2->CR1 &= ~(1U << 7);
     }
+  }
+  if((USART2->ISR & (1U << 6)) && (USART2->CR1 & (1U << 6)))
+  {
+    GPIOA->BSRR = (1U << 5); // turn on PA5
+    USART2->ICR |= (1U << 6); //clearng the bit for transmission complete
+    USART2->CR1 &= ~(1U << 6);
   }
 }
 
@@ -114,8 +121,10 @@ int main(void)
     while (1)
     {
 
-	         i2c1_receive(address, receive_8, 2);
-          lux_value = ((unsigned short)receive_8[0] << 8 | receive_8[1]);
+	    if(flag_button == 1)
+      {
+              i2c1_receive(address, receive_8, 2);
+              lux_value = ((unsigned short)receive_8[0] << 8 | receive_8[1]);
               unit16t_2_minicom(lux_value);
 
               usart_push(&r_buf, five_ + '0');
@@ -125,7 +134,9 @@ int main(void)
               usart_push(&r_buf, one_ + '0');
               usart_push(&r_buf, 0x0D);
               usart_push(&r_buf, 0x0A);
-        //    usart2_transmit_unit16t_minicom(lux_value);
+              flag_button = 0;
+  }
+   //       usart2_transmit_unit16t_minicom(lux_value);
             delay(300);
             GPIOA->BSRR = 1U << 21;
             delay(300);
