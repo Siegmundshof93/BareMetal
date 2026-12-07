@@ -44,7 +44,7 @@ function_ptr vector_table[] = {
     Default_Handler,          // 14: PendSV
     Default_Handler,          // 15: SysTick
 
-    // IRQs 0 to 39 placeholders
+    // IRQs 0 to 37 placeholders
     Default_Handler, Default_Handler, Default_Handler, Default_Handler,
     Default_Handler, Default_Handler, Default_Handler, Default_Handler,
     Default_Handler, Default_Handler, Default_Handler, Default_Handler,

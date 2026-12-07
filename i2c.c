@@ -14,7 +14,7 @@ void i2c1_init(void)
   GPIOB->PUPDR |= (0x5U << (8 * 2)); //set pins PB8 and PB9 as pull-up
   GPIOB->OTYPER |= (1U << 8) | (1U << 9); //set pins 8 and 9 as Open drain
   I2C1->CR1 &= ~(0x1U << 0); //disable I2C
-  I2C1->CR1 &= ~(0x1FU << 8); //enable analog and clear disable digital filters;
+  I2C1->CR1 &= ~(0x1FU << 8); //enable analog and disable digital filters;
   I2C1->TIMINGR = STANDARDSPEED; //prescaler 1, scldel 3, sdadel 2, sclH 3, scll 9. configure time delay and clock high and low time
   I2C1->CR1 |= (0x1U << 0); //enable I2C
   I2C1->CR2 &= ~(0x1U << 11); //setup address for 7 bit
