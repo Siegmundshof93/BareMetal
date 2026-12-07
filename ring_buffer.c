@@ -3,7 +3,8 @@
 
 unsigned char usart_push(ring_buffer_Typdef* ring_buf, unsigned char data)
 {
-  unsigned char next_head = (ring_buf->head + 1U) & 7;
+  static unsigned char count = 0;
+  unsigned char next_head = (ring_buf->head + 1U) & BUFFER_MASK;
   if(next_head == ring_buf->tail)
   {
     return 0;
@@ -11,8 +12,12 @@ unsigned char usart_push(ring_buffer_Typdef* ring_buf, unsigned char data)
 
   ring_buf->buffer[ring_buf->head] = data;
   ring_buf->head = next_head;
+  count = count + 1;
+  if(count == BUFFER_MASK)
+  {
+    USART2->CR1 |= (1U << 7);
+    count = 0;
+  }
 
-	USART2->CR1 |= (1U << 7);
-  USART2->CR1 |= (1U << 6);
-  return 1;// TXE = 1 interrupt enable TC = 1 interrupt enable
+  return 1;
 }

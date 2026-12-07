@@ -1,11 +1,11 @@
 #include "usart.h"
 #include "registers.h"
 
-unsigned char five_;
-unsigned char four_;
-unsigned char three_;
-unsigned char two_;
-unsigned char one_;
+unsigned char five_ = 0;
+unsigned char four_ = 0;
+unsigned char three_ = 0;
+unsigned char two_ = 0;
+unsigned char one_ = 0;
 
 void usart2_init(void)
 {
@@ -13,16 +13,29 @@ void usart2_init(void)
 	RCC->APB1ENR1 |= (1U << 17); //enable peripheral clock for USART2
 	RCC->CCIPR &= ~(3U << 2);  //clear selected as USART2 clock
 	RCC->CCIPR |= (1U << 2); //HSI16 clock selected as USART2 clock
+	USART2->CR1 = 0x0U; // setup the default value for CR1
+	USART2->BRR |= (0x8BU << 0); //setup baudrate 16MHz/115200Bd=139->0x8B
+	NVIC->ISER1 |= (1U << 6); // IRQ38, in ISER 32 bits > 38-32=6 bit is located in ISER1 6th bit.
+
+	//Usart2 TX setup
   GPIOA->MODER &= ~(3U << (2 * 2)); //MODE2 clean
   GPIOA->MODER |=  (2U << (2 * 2)); // MODE2 Alternate function mode (PA2 set as alternate)
 	GPIOA->AFRL &= ~(0xFU << 8); //clean alternate function of pin 2
-	GPIOA->AFRL |=(0x7U << 8); //set alternate function of pin 2 as USART2 TX (AF7)
-	USART2->BRR |= (0x8BU << 0); //setup baudrate 16MHz/115200Bd=139->0x8B
+	GPIOA->AFRL |=(0x7U << 8); //set alternate function of pin 2 as USART2 TX (AF7)from page 88 -from Datasheet
 	USART2->CR1 |= (1U << 3); //enable Transmitter
-	USART2->CR1 |= (1U << 7); // TXE = 1 interrupt enable
-	USART2->CR1 |= (1U << 6); // TC = 1 interrupt enable
+//	USART2->CR1 |= (1U << 7); // TXE = 1 interrupt enable
+//	USART2->CR1 |= (1U << 6); // TC = 1 interrupt enable
+
+	//Usart2 RX setup
+	GPIOA->MODER &= ~(3U << (3 * 2)); // clean MODE3
+	GPIOA->MODER |= (2U << (3 * 2)); // set PA3 as an alternate function mode
+	GPIOA->AFRL &= ~(0xFU << 12); //alternate function clean
+ 	GPIOA->AFRL |= (0x7U << 12); // set USART RX as AF from page 88 -from the Datasheet
+	USART2->CR1 |= (1U << 2); // enable Receiver
+	USART2->CR1 |= (1U << 5); // enable RXNE interrupt
+
+	//enable
 	USART2->CR1 |= (1U << 0); //enable USART
-	NVIC->ISER1 |= (1U << 6); // IRQ38, in ISER 32 bits > 38-32=6 bit is located in ISER1 6th bit.
 }
 
 void usart2_transmit(const unsigned char *data, const unsigned char size)

@@ -15,12 +15,14 @@
 
 ring_buffer_Typdef r_buf = { .buffer = {0}, .head = 0, .tail = 0 }; //typedef declaration of the
 
+
 extern unsigned char five_;
 extern unsigned char four_;
 extern unsigned char three_;
 extern unsigned char two_;
 extern unsigned char one_;
 volatile unsigned char flag_button = 0;
+unsigned char rx_buffer[8];
 
 void delay(const unsigned int milisec) {
     volatile unsigned int count = milisec*3000;
@@ -43,7 +45,6 @@ void gpio_config(void)
 
   GPIOA->MODER &= ~(3U << (5 * 2)); //PA5 pin input mode erase
   GPIOA->MODER |=  (1U << (5 * 2)); // PA5 Output mode
-
   GPIOC->MODER &= ~(3U << (13 * 2)); //PC13 Input mode
 }
 
@@ -68,6 +69,7 @@ void interrupt_init(void) {
 void EXTI15_10_IRQHandler(void) {
     if (EXTI_PR1 & (1U << 13)) { // checks 13 bit
     flag_button = 1;
+
       //  GPIOA->BSRR = (1U << 5); // turn on PA5
 
         EXTI_PR1 = (1U << 13); //write in PR1 1 -> write 1 to clean the flag
@@ -81,20 +83,30 @@ void USART2_IRQHandler(void)
     if(r_buf.head != r_buf.tail)
     {
       USART2->TDR = r_buf.buffer[r_buf.tail];
-      GPIOA->BSRR = (1U << 5); // turn on PA5
-      r_buf.tail = (r_buf.tail + 1U) & 7;
+  //    GPIOA->BSRR = (1U << 5); // turn on PA5
+      r_buf.tail = (r_buf.tail + 1U) & BUFFER_MASK;
     }
     if(r_buf.head == r_buf.tail)
     {
       USART2->CR1 &= ~(1U << 7);
+      USART2->CR1 |= 1U << 6;
     }
-  }
+}
+
   if((USART2->ISR & (1U << 6)) && (USART2->CR1 & (1U << 6)))
   {
-    GPIOA->BSRR = (1U << 5); // turn on PA5
     USART2->ICR |= (1U << 6); //clearng the bit for transmission complete
     USART2->CR1 &= ~(1U << 6);
+    GPIOA->BSRR = 1U << 21;
   }
+
+  if((USART2->ISR & (1U << 5)) && (USART2->CR1 & (1U << 5)))
+  {
+    GPIOA->BSRR = (1U << 5);
+    unsigned char rx_value = USART2->RDR & 0xFF;
+    usart_push(&r_buf, rx_value);
+  }
+
 }
 
 
@@ -105,41 +117,45 @@ void USART2_IRQHandler(void)
 
 int main(void)
  {
-	static const unsigned char address = 0x23;
-	static const unsigned char config_value = 0x10;
-  unsigned char receive_8[2] = {0};
-  unsigned short lux_value;
+
+
+
+//	static const unsigned char address = 0x23;
+//	static const unsigned char config_value = 0x10;
+//  unsigned char receive_8[2] = {0};
+//  unsigned short lux_value = 1;
 
 
     system_clock_config();
     gpio_config();
     interrupt_init();
     usart2_init();
-	  i2c1_init();
-	  i2c1_transmit(address, config_value, 1);
+	  //i2c1_init();
+	  //i2c1_transmit(address, config_value, 1);
 
     while (1)
     {
 
 	    if(flag_button == 1)
       {
-              i2c1_receive(address, receive_8, 2);
-              lux_value = ((unsigned short)receive_8[0] << 8 | receive_8[1]);
-              unit16t_2_minicom(lux_value);
+        //      i2c1_receive(address, receive_8, 2);
+        //      lux_value = ((unsigned short)receive_8[0] << 8 | receive_8[1]);
+        //      unit16t_2_minicom(lux_value);
 
-              usart_push(&r_buf, five_ + '0');
-              usart_push(&r_buf, four_ + '0');
-              usart_push(&r_buf, three_ + '0');
-              usart_push(&r_buf, two_ + '0');
-              usart_push(&r_buf, one_ + '0');
-              usart_push(&r_buf, 0x0D);
-              usart_push(&r_buf, 0x0A);
+        //      usart_push(&r_buf, five_ + '0');
+        //      usart_push(&r_buf, four_ + '0');
+        //      usart_push(&r_buf, three_ + '0');
+        //      usart_push(&r_buf, two_ + '0');
+        //      usart_push(&r_buf, one_ + '0');
+        //      usart_push(&r_buf, 0x0D);
+        //      usart_push(&r_buf, 0x0A);
+        //      usart_push(&r_buf, 0x0A);
               flag_button = 0;
-  }
-   //       usart2_transmit_unit16t_minicom(lux_value);
-            delay(300);
-            GPIOA->BSRR = 1U << 21;
-            delay(300);
+      }
+      //    usart2_transmit_unit16t_minicom(lux_value);
+            delay(1000);
+
+
 
     }
 }
