@@ -67,7 +67,7 @@ void interrupt_init(void) {
 }
 
 void EXTI15_10_IRQHandler(void) {
-    if (EXTI_PR1 & (1U << 13)) { // checks 13 bit
+    if (EXTI_PR1 & (1U << 13)) { // checks 13 bit ( if the button pushed then following happends)
     flag_button = 1;
 
       //  GPIOA->BSRR = (1U << 5); // turn on PA5
@@ -78,7 +78,7 @@ void EXTI15_10_IRQHandler(void) {
 
 void USART2_IRQHandler(void)
 {
-  if((USART2->ISR & (1U << 7)) && (USART2->CR1 & (1U << 7)))
+  if((USART2->ISR & (1U << 7)) && (USART2->CR1 & (1U << 7))) // send ring buffer if ready
   {
     if(r_buf.head != r_buf.tail)
     {
@@ -100,11 +100,11 @@ void USART2_IRQHandler(void)
     GPIOA->BSRR = 1U << 21;
   }
 
-  if((USART2->ISR & (1U << 5)) && (USART2->CR1 & (1U << 5)))
+  if((USART2->ISR & (1U << 5)) && (USART2->CR1 & (1U << 5))) // if the file was received through UART trigger
   {
-    GPIOA->BSRR = (1U << 5);
-    unsigned char rx_value = USART2->RDR & 0xFF;
-    usart_push(&r_buf, rx_value);
+    GPIOA->BSRR = (1U << 5);//turn on the led
+    unsigned char rx_value = USART2->RDR & 0xFF; // write the value to the variable
+    usart_push(&r_buf, rx_value); // write the value into ring buffer
   }
 
 }
@@ -152,7 +152,7 @@ int main(void)
         //      usart_push(&r_buf, 0x0A);
               flag_button = 0;
       }
-      //    usart2_transmit_unit16t_minicom(lux_value);
+
             delay(1000);
 
 
