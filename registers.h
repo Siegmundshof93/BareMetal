@@ -88,4 +88,49 @@ typedef struct {
 
 #define NVIC ((volatile NVIC_Typedef *) 0xE000E100U)
 
+
+typedef struct {
+  unsigned int ISR;
+  unsigned int IFCR;
+  unsigned int CCR1;
+  unsigned int CNDTR1;
+  unsigned int CPAR1;
+  unsigned int CMAR1;
+  unsigned int RESERVED1;
+  unsigned int CCR2;
+  unsigned int CNDTR2;
+  unsigned int CPAR2;
+  unsigned int CMAR2;
+  unsigned int RESERVED2;
+  unsigned int CCR3;
+  unsigned int CNDTR3;
+  unsigned int CPAR3;
+  unsigned int CMAR3;
+  unsigned int RESERVED3;
+  unsigned int CCR4;
+  unsigned int CNDTR4;
+  unsigned int CPAR4;
+  unsigned int CMAR4;
+  unsigned int RESERVED4;
+  unsigned int CCR5;
+  unsigned int CNDTR5;
+  unsigned int CPAR5;
+  unsigned int CMAR5;
+  unsigned int RESERVED5;
+  unsigned int CCR6;
+  unsigned int CNDTR6;
+  unsigned int CPAR6;
+  unsigned int CMAR6;
+  unsigned int RESERVED6;
+  unsigned int CCR7;
+  unsigned int CNDTR7;
+  unsigned int CPAR7;
+  unsigned int CMAR7;
+  unsigned int RESERVED7;
+  unsigned int CSELR;
+}DMA_Typedef;
+
+#define DMA1 ((volatile DMA_Typedef *) 0x40020000)
+#define DMA2 ((volatile DMA_Typedef *) 0x40020400)
+
 #endif

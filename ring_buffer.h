@@ -2,7 +2,8 @@
 #define RING_BUFFER_H
 
 #define BUFFER_SIZE 16
-#define BUFFER_MASK BUFFER_SIZE - 1
+#define BUFFER_MASK (BUFFER_SIZE - 1)
+#define END_SYMBOL 0x0D
 
 typedef struct
 {
