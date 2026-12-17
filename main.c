@@ -2,7 +2,7 @@
 #include "i2c.h"
 #include "usart.h"
 #include "ring_buffer.h"
-
+#include "dma.h"
 
 #define EXTI_BASE       0x40010400
 #define EXTI_IMR1       (*(volatile unsigned int *)(EXTI_BASE + 0x00))
